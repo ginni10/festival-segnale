@@ -25,7 +25,6 @@
       <h1 id="titolo-home">Il design lascia <br>un segnale</h1>
       <p class="lead">Due giorni per incontrare persone, esplorare materiali e guardare la città con occhi nuovi.</p>
       <p class="reading-text">Segnale è un festival immaginario dedicato al design e alla comunicazione visiva. Incontri, laboratori e mostre mettono in dialogo idee, oggetti e spazi. Non servono conoscenze specialistiche: basta la curiosità.</p>
-      <!-- Da completare: anche questo collegamento deve aprire il Programma. -->
       <a class="button-link" href="programma.html">Esplora il programma</a>
     </section>
 
@@ -45,8 +44,118 @@
       </ul>
       <p class="reading-text">Festival, sedi ed eventi sono inventati per questa esercitazione. Non rappresentano un evento reale.</p>
     </section>
+
+    <section class="content-section" aria-labelledby="titolo-notizie">
+      <p class="eyebrow">Aggiornamenti dalla città</p>
+      <h2 id="titolo-notizie">Notizie da Torino</h2>
+
+      <p id="stato-notizie" role="status" aria-live="polite">
+        Caricamento delle notizie...
+      </p>
+
+      <ul class="news-list" id="lista-notizie" hidden></ul>
+
+      <p class="reading-text news-source">
+        Notizie dal feed RSS di
+        <a href="https://www.ansa.it/piemonte/" target="_blank" rel="noopener noreferrer">ANSA Piemonte</a>.
+        I contenuti appartengono ad ANSA.
+      </p>
+    </section>
   </main>
 
-  <footer class="site-footer"><div class="container"><p>Segnale · Progetto didattico · Festival immaginario</p></div></footer>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Segnale · Progetto didattico · Festival immaginario</p>
+    </div>
+  </footer>
+
+  <!-- Libreria Papa Parse per leggere il CSV delle notizie -->
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+  <script>
+    const URL_NOTIZIE =
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vSglbBGUpclLP19MTt_E-3P8x4CsrCicUPdaR79O2HHBPam3iHe7KaYw2-ZU3i1xFIKAP0wcg3uXz4o/pub?gid=91283806&single=true&output=csv";
+
+    function formattaDataItaliana(valoreData) {
+      if (!valoreData) {
+        return "";
+      }
+
+      const data = new Date(valoreData.trim());
+      if (Number.isNaN(data.getTime())) {
+        return valoreData.trim();
+      }
+
+      const formattata = new Intl.DateTimeFormat("it-IT", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(data);
+
+      return formattata;
+    }
+
+    async function caricaNotizie() {
+      const stato = document.getElementById("stato-notizie");
+      const lista = document.getElementById("lista-notizie");
+
+      try {
+        const risposta = await fetch(URL_NOTIZIE);
+        if (!risposta.ok) {
+          throw new Error("Impossibile scaricare il CSV delle notizie.");
+        }
+
+        const testoCsv = await risposta.text();
+        const risultato = Papa.parse(testoCsv, {
+          header: true,
+          skipEmptyLines: true
+        });
+
+        const notizie = risultato.data
+          .filter(riga => riga.titolo && riga.titolo.trim() !== "")
+          .slice(0, 5);
+
+        if (notizie.length === 0) {
+          lista.hidden = true;
+          stato.textContent = "Al momento non ci sono notizie disponibili.";
+          return;
+        }
+
+        lista.replaceChildren();
+
+        notizie.forEach(notizia => {
+          const voce = document.createElement("li");
+          voce.className = "news-item";
+
+          const dataEl = document.createElement("p");
+          dataEl.className = "event-meta";
+          dataEl.textContent = formattaDataItaliana(notizia.data);
+
+          const link = document.createElement("a");
+          link.className = "news-link";
+          link.href = (notizia.link || "#").trim();
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = notizia.titolo.trim();
+
+          voce.appendChild(dataEl);
+          voce.appendChild(link);
+          lista.appendChild(voce);
+        });
+
+        stato.hidden = true;
+        lista.hidden = false;
+
+      } catch (errore) {
+        console.error("Errore nel caricamento delle notizie:", errore);
+        lista.hidden = true;
+        stato.hidden = false;
+        stato.textContent =
+          "Al momento non è possibile caricare le notizie da Torino. Riprova più tardi.";
+      }
+    }
+
+    caricaNotizie();
+  </script>
 </body>
 </html>

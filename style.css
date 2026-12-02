@@ -435,3 +435,35 @@ h3 {
 .skip-link:focus {
   top: 1rem;
 }
+
+.news-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+  display: grid;
+  gap: 1rem;
+  max-width: 54rem;
+}
+
+.news-item {
+  padding: 1.15rem 1.25rem;
+  border: 1px solid #b7c0b7;
+  border-radius: 0.75rem;
+  background: #ffffff;
+}
+
+.news-item .event-meta {
+  margin: 0 0 0.35rem;
+}
+
+.news-link {
+  display: inline-block;
+  font-weight: bold;
+  font-size: 1.05rem;
+  text-decoration: underline;
+}
+
+.news-source {
+  font-size: 0.875rem;
+  color: #46564b;
+}
